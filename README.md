@@ -64,7 +64,7 @@ sudo make LLVM=1 INSTALL_MOD_PATH=<sysroot> modules_install
 
 ## Versioning and release procedure
 
-Tagged as `v<linux-version>-shinigami-<YY.MM>[-N]`, e.g. `v7.3.1-shinigami-26.11`. `uname -r` reports the same string via `CONFIG_LOCALVERSION`, which is what `flux kernel-update` parses to compare against the latest release.
+Tagged as `v<linux-version>-shinigami-<YY.MM>[-N]`, e.g. `v7.3.1-shinigami-26.11`. `uname -r` reports the same string via `CONFIG_LOCALVERSION`, which is what `flux sys upgrade kernel` parses to compare against the latest release.
 
 Required after every kernel change:
 
@@ -91,7 +91,7 @@ make LLVM=1 -j$(nproc) && cat include/config/kernel.release
 git push && git push --tags
 ```
 
-`flux kernel-update` on an installed system reads `{binary_cache_url}/kira-kernel/latest`, and if it's newer than the running `uname -r`, downloads and verifies a signed `kira-kernel-<version>.tar.gz`, extracts it onto `/`, runs `depmod`, and updates GRUB. Always requires a reboot to take effect; never runs automatically.
+`flux sys upgrade kernel` on an installed system reads `{binary_cache_url}/kira-kernel/latest`, and if it's newer than the running `uname -r`, downloads and verifies a signed `kira-kernel-<version>.tar.gz`, extracts it onto `/`, runs `depmod`, and updates GRUB. Always requires a reboot to take effect; never runs automatically.
 
 ## License
 GPL-2.0, inherited from Linux.
