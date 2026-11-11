@@ -1066,6 +1066,7 @@ config OXP_EC
 		disabling the default TDP behavior of the device.
 
 source "drivers/platform/x86/tuxedo/Kconfig"
+source "drivers/platform/x86/tuxedo-drivers/Kconfig"
 
 endif # X86_PLATFORM_DEVICES
 

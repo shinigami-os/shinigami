@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+config TUXEDO_COMPATIBILITY_CHECK
+	tristate "TUXEDO compatibility check"
+	help
+	  Tells the TUXEDO drivers which laptops they may run on.
+
+config TUXEDO_KEYBOARD
+	tristate "TUXEDO keyboard and platform core"
+	depends on ACPI && ACPI_BATTERY && SERIO_I8042 && INPUT && LEDS_CLASS_MULTICOLOR
+	select TUXEDO_COMPATIBILITY_CHECK
+	help
+	  Core of the TUXEDO drivers: keyboard backlight, Fn keys and the battery
+	  charge control, for Clevo laptops through the two modules below.
+
+config TUXEDO_CLEVO_ACPI
+	tristate "Clevo ACPI interface"
+	depends on TUXEDO_KEYBOARD
+	help
+	  The Clevo ACPI interface (CLV0001) of the TUXEDO keyboard driver.
+
+config TUXEDO_CLEVO_WMI
+	tristate "Clevo WMI interface"
+	depends on TUXEDO_KEYBOARD && ACPI_WMI
+	help
+	  The Clevo WMI interface of the TUXEDO keyboard driver.
+
+config TUXEDO_IO
+	tristate "TUXEDO IO"
+	depends on TUXEDO_KEYBOARD
+	help
+	  Character device for fan and power control from user space.
+
+config TUXEDO_ITE_8291
+	tristate "ITE 8291 RGB keyboard"
+	depends on HID && USB_HID && LEDS_CLASS_MULTICOLOR
+	help
+	  Backlight of keyboards with the ITE 8291 controller.
+
+config TUXEDO_ITE_8291_LB
+	tristate "ITE 8291 RGB lightbar"
+	depends on HID && USB_HID && LEDS_CLASS_MULTICOLOR
+	help
+	  Lightbar with the ITE 8291 controller.
+
+config TUXEDO_ITE_829X
+	tristate "ITE 829x RGB keyboard"
+	depends on HID && USB_HID && LEDS_CLASS_MULTICOLOR
+	help
+	  Backlight of keyboards with the ITE 829x controller.

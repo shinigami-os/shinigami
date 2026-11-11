@@ -1,0 +1,1 @@
+obj-$(CONFIG_TUXEDO_ITE_8291)	+= ite_8291.o

@@ -1,0 +1,4 @@
+tuxedo-drivers (Clevo subset): https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers
+mirror: https://github.com/tuxedocomputers/tuxedo-drivers, commit 77de99b (2026-11-06)
+Only the Clevo drivers, tuxedo_io and the ITE keyboard drivers are carried (not the Uniwill, NB02/04/05, tuxi, stk8321 or gxtp7380 parts).
+Changed: Kconfig and Makefiles for the in-tree build, and tuxedo_compatibility_check.c accepts the Clevo NP5x_60_7x_RNx1 board.
