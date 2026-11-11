@@ -17,6 +17,7 @@ Every patch has a documented reason and lives under `patches/<category>/`, categ
 |---|---|---|
 | `patches/perf/0001-bore-cachy.patch` | perf | BORE scheduler (Burst-Oriented Response Enhancer, CachyOS port). Discriminates tasks by burst time and prioritizes low-burst ones (compositors, terminal emulators, widgets) for better interactive responsiveness with a small fairness tradeoff. Adds `CONFIG_SCHED_BORE` (default `y`) : applied with one manual hunk fix on 7.3.1 (upstream's `CONFIG_CACHY` context block is absent in vanilla, same fix needed on the earlier 7.1.3 and 6.12.85 bases; one more hunk is dropped because `update_protect_slice()` no longer uses `normalized_sysctl_sched_base_slice`). |
 | `patches/compat/0001-acpi-call.patch` | compat | Adds the `acpi_call` module (`/proc/acpi/call`), for direct ACPI method calls needed by some laptop hardware control tooling. Needed a `static` keyword added to `decodeHex()` to satisfy clang's `-Werror,-Wmissing-prototypes`. |
+| `patches/compat/0002-tuxedo-drivers.patch` | compat | Adds the TUXEDO drivers for Clevo laptops under `drivers/platform/x86/tuxedo-drivers/` (keyboard backlight and Fn keys, `tuxedo_io`, the ITE RGB keyboards). Taken from tuxedo-drivers at commit `77de99b`, built in tree as modules. The compatibility check also accepts the Clevo `NP5x_60_7x_RNx1` board, since newer CPUs are otherwise limited to TUXEDO's own models. |
 
 ## Config philosophy
 
