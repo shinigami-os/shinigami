@@ -27,6 +27,7 @@
 #include <drm/drm_crtc_helper.h>
 #include <drm/drm_plane_helper.h>
 #include <drm/drm_atomic_helper.h>
+#include <drm/drm_vblank_helper.h>
 #include "evdi_drm.h"
 #include "evdi_drm_drv.h"
 #include "evdi_cursor.h"
@@ -65,6 +66,19 @@ static void evdi_crtc_set_nofb(__always_unused struct drm_crtc *crtc)
 {
 }
 
+static void evdi_arm_vblank_event(struct drm_crtc *crtc, struct drm_pending_vblank_event *event)
+{
+	if (!event)
+		return;
+
+	spin_lock_irq(&crtc->dev->event_lock);
+	if (drm_crtc_vblank_get(crtc) == 0)
+		drm_crtc_arm_vblank_event(crtc, event);
+	else
+		drm_crtc_send_vblank_event(crtc, event);
+	spin_unlock_irq(&crtc->dev->event_lock);
+}
+
 static void evdi_crtc_atomic_flush(
 	struct drm_crtc *crtc
 #ifdef EVDI_HAVE_CRTC_ATOMIC_COMMIT_ARG
@@ -94,7 +108,10 @@ static void evdi_crtc_atomic_flush(
 		evdi_painter_dpms_notify(evdi->painter,
 			crtc_state->active ? DRM_MODE_DPMS_ON : DRM_MODE_DPMS_OFF);
 
-	evdi_painter_set_vblank(evdi->painter, crtc, crtc_state->event);
+	if (evdi_vblank_timer)
+		evdi_arm_vblank_event(crtc, crtc_state->event);
+	else
+		evdi_painter_set_vblank(evdi->painter, crtc, crtc_state->event);
 	evdi_painter_send_update_ready_if_needed(evdi->painter);
 	crtc_state->event = NULL;
 }
@@ -186,22 +203,13 @@ static int evdi_crtc_cursor_move(struct drm_crtc *crtc, int x, int y)
 static struct drm_crtc_helper_funcs evdi_helper_funcs = {
 	.mode_set_nofb  = evdi_crtc_set_nofb,
 	.atomic_flush   = evdi_crtc_atomic_flush,
+	.atomic_enable  = drm_crtc_vblank_atomic_enable,
+	.atomic_disable = drm_crtc_vblank_atomic_disable,
 
 	.dpms           = evdi_crtc_dpms,
 	.commit         = evdi_crtc_commit,
 	.disable        = evdi_crtc_disable
 };
-
-#ifdef EVDI_HAVE_CRTC_ATOMIC_STATE_ARG
-static int evdi_enable_vblank(__always_unused struct drm_crtc *crtc)
-{
-	return 1;
-}
-
-static void evdi_disable_vblank(__always_unused struct drm_crtc *crtc)
-{
-}
-#endif
 
 static const struct drm_crtc_funcs evdi_crtc_funcs = {
 #ifdef EVDI_HAVE_CRTC_PLANE_FUNCS_RESET
@@ -220,10 +228,7 @@ static const struct drm_crtc_funcs evdi_crtc_funcs = {
 	.cursor_set2            = evdi_crtc_cursor_set,
 	.cursor_move            = evdi_crtc_cursor_move,
 #endif
-#ifdef EVDI_HAVE_CRTC_ATOMIC_STATE_ARG
-	.enable_vblank          = evdi_enable_vblank,
-	.disable_vblank         = evdi_disable_vblank,
-#endif
+	DRM_CRTC_VBLANK_TIMER_FUNCS,
 };
 
 static void evdi_plane_atomic_update(struct drm_plane *plane,
@@ -541,8 +546,8 @@ void evdi_modeset_init(struct drm_device *dev)
 	dev->mode_config.min_width = 64;
 	dev->mode_config.min_height = 64;
 
-	dev->mode_config.max_width = 7680;
-	dev->mode_config.max_height = 4320;
+	dev->mode_config.max_width = 16384;
+	dev->mode_config.max_height = 16384;
 
 	dev->mode_config.prefer_shadow = 0;
 	dev->mode_config.preferred_depth = 24;
