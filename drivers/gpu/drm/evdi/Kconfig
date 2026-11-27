@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config DRM_EVDI
+	tristate "Extensible Virtual Display Interface"
+	depends on DRM
+	depends on USB_SUPPORT
+	depends on USB_ARCH_HAS_HCD
+	depends on MODULES
+	select USB
+	select DRM_KMS_HELPER
+	help
+	  Allows user-space programs to register a virtual display that
+	  imitates a physical monitor and to retrieve the frame buffer the
+	  system renders on it, over DRM/KMS.
+
+	  Say M to build it as a module (evdi).

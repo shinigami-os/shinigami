@@ -1,0 +1,13 @@
+EVDI (Extensible Virtual Display Interface), the kernel module of DisplayLink's evdi project
+(https://github.com/DisplayLink/evdi, module 1.15.1, upstream commit 5174804, GPL-2.0).
+
+Carried in Shinigami for kagemusha (a decoy screen of any resolution). Differences from upstream:
+- build glue only: Kconfig, Makefile (the KUnit tests, the DKMS files and the standalone Makefile are left out, only
+  tests/evdi_test.h stays because a header includes it)
+- evdi_detect.h is static: upstream generates it at build time with conftest.sh, whose probes do not run inside the
+  kernel build here. Regenerate it at each kernel base upgrade (flow C of the Shinigami notes): build upstream's
+  module/ out of tree against the new tree with `make -C <build dir> M=<evdi>/module` and copy the evdi_detect.h it
+  writes.
+- the vblank timer and the larger size cap, see the commit history of this directory
+
+The userspace library (libevdi) is built from upstream by the kira-libevdi recipe.
